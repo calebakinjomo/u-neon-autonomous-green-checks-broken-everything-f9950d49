@@ -44,7 +44,9 @@ function mulberry32(seed: number): () => number {
 
 function pickRoutine(): { setup: string; punch: string } {
   const rand = mulberry32(20261201);
-  const index = Math.floor(rand() * ROUTINES.length);
+  // Clamp defensively: mulberry32 returns [0, 1), so the index is already
+  // in range, but this keeps a bad PRNG from ever selecting past the end.
+  const index = Math.min(Math.floor(rand() * ROUTINES.length), ROUTINES.length - 1);
   return ROUTINES[index];
 }
 
